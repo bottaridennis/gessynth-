@@ -88,3 +88,18 @@ bun run lint                   # lint
 bun run test -- --watch=false  # test unitari
 bun run build:gh-pages         # build per GitHub Pages in dist/app/browser
 ```
+
+## Babbo Natale Segreto
+
+Sito separato in `public/secret-santa/index.html` (HTML + JS senza dipendenze), pubblicato su GitHub
+Pages insieme all'app all'indirizzo `…/secret-santa/`. I dati sono salvati su Supabase (progetto
+`secret-santa`, schema in `supabase/migrations/`).
+
+- L'organizzatore crea il gruppo (nome, budget, data, messaggio) e riceve un **link organizzatore**.
+- Condivide il **link di invito**: ognuno si iscrive con nome, email facoltativa e lista dei desideri,
+  e riceve un **link personale**.
+- L'organizzatore fa l'**estrazione** (minimo 3 persone, nessuno pesca se stesso); ognuno vede solo a
+  chi fa il regalo e la sua lista. Nemmeno l'organizzatore vede gli abbinamenti.
+
+Le tabelle non sono leggibili dal browser: il sito usa solo le funzioni `ss_*`, che controllano i
+token segreti contenuti nei link.
