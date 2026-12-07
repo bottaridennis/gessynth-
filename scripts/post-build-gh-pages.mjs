@@ -43,6 +43,19 @@ if (!indexHtml.includes('manifest.webmanifest')) {
 }
 console.log('✓ PWA manifest, icons and service worker present');
 
+// 3c. Secret Santa page (public/secret-santa) must be shipped and skipped by the service worker
+if (!fs.existsSync(path.join(distBrowserDir, 'secret-santa', 'index.html'))) {
+  fail('Secret Santa page missing: secret-santa/index.html');
+}
+const ngsw = JSON.parse(fs.readFileSync(path.join(distBrowserDir, 'ngsw.json'), 'utf8'));
+const swSkipsSecretSanta = ['/secret-santa', '/secret-santa/', '/secret-santa/index.html'].every((url) =>
+  ngsw.navigationUrls.some((rule) => !rule.positive && new RegExp(rule.regex).test(url)) ||
+  !ngsw.navigationUrls.some((rule) => rule.positive && new RegExp(rule.regex).test(url)));
+if (!swSkipsSecretSanta) {
+  fail('The service worker would serve the app instead of /secret-santa. Check navigationUrls in ngsw-config.json.');
+}
+console.log('✓ Secret Santa page present and excluded from service worker navigation');
+
 // 4. Create .nojekyll so GitHub Pages does not ignore underscore files or run Jekyll
 fs.writeFileSync(path.join(distBrowserDir, '.nojekyll'), '');
 console.log('✓ Created .nojekyll');
